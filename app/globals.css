@@ -43,6 +43,10 @@ textarea {
   max-width: none;
 }
 
+.app-shell:has(.landing-page) > main {
+  padding-top: 0;
+}
+
 .app-shell:has(.participant-page) > main {
   padding-top: 0.75rem;
 }

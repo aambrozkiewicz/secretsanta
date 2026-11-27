@@ -12,6 +12,7 @@ import {
   LockKeyhole,
   Check,
   Moon,
+  Tag,
 } from 'lucide-react';
 import Image from 'next/image';
 export const dynamic = 'force-dynamic';
@@ -107,32 +108,53 @@ export default async function Home() {
     <>
       <section
         aria-label={t.heroLabel}
-        className="landing-page flex min-h-[calc(100dvh-7.5rem)] flex-col sm:min-h-[calc(100dvh-8rem)]"
+        className="landing-page flex min-h-[calc(100dvh-4.125rem)] flex-col justify-center"
       >
-        <div className="grid flex-1 items-center gap-4 pb-10 pt-3 sm:pb-14 lg:grid-cols-[1.1fr_1fr] lg:gap-8 lg:py-12">
+        <div className="grid items-center gap-4 py-6 sm:py-8 lg:grid-cols-[1.1fr_1fr] lg:gap-8 lg:py-6">
           <div className="relative z-10">
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-line bg-white px-3 py-1.5 text-[11px] font-medium text-muted">
-              <Sparkles className="size-3.5 text-gold" aria-hidden="true" />{' '}
-              {t.freeMagic}
-            </div>
-            <h1 className="text-[34px] font-semibold leading-[1.1] tracking-[-.055em] sm:text-5xl lg:text-[52px]">
+            <h1 className="text-[34px] font-semibold leading-[1.1] tracking-[-.055em] sm:text-5xl lg:text-[40px] xl:text-5xl">
               {t.heroLine1}
               <br />
               {t.heroLine2}
               <br />
               <span className="text-burgundy">{t.heroLine3}</span>
             </h1>
-            <p className="mt-6 max-w-sm text-sm leading-7 text-muted sm:text-base sm:leading-8">
+            <p className="mt-4 max-w-md text-sm leading-7 text-muted sm:text-base">
               {t.heroIntro}
             </p>
-            <Button href="#wasza-lista" className="mt-7">
+            <Button href="#wasza-lista" className="mt-5">
               {t.organize}{' '}
               <ArrowUpRight className="size-4" aria-hidden="true" />
             </Button>
-            <p className="mt-4 flex items-center gap-2 text-xs text-muted">
+            <p className="mt-3 flex items-center gap-2 text-xs text-muted">
               <LockKeyhole className="size-3.5" aria-hidden="true" />{' '}
               {t.noAccount}
             </p>
+            <aside className="mt-5 flex max-w-lg items-center gap-4 rounded-2xl border border-line bg-paper p-4 sm:gap-5">
+              <div
+                className="relative hidden h-20 w-16 shrink-0 sm:block"
+                aria-hidden="true"
+              >
+                <div className="absolute top-1 left-0 flex h-16 w-12 -rotate-12 items-center justify-center rounded-md border border-gold/25 bg-cream text-gold shadow-sm">
+                  <Mail className="size-6" strokeWidth={1.25} />
+                </div>
+                <div className="absolute right-0 bottom-0 flex h-14 w-10 rotate-12 items-center justify-center rounded-md border border-burgundy/15 bg-soft text-burgundy shadow-sm">
+                  <Tag className="size-5" strokeWidth={1.25} />
+                </div>
+              </div>
+              <div className="min-w-0">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-soft px-2 py-1 text-[9px] font-semibold tracking-[.14em] text-burgundy">
+                  <Sparkles className="size-3" aria-hidden="true" />
+                  {t.heroPrintNew}
+                </span>
+                <h2 className="mt-2 text-sm font-medium tracking-tight">
+                  {t.heroPrintTitle}
+                </h2>
+                <p className="mt-1.5 text-xs leading-5 text-muted">
+                  {t.heroPrintIntro}
+                </p>
+              </div>
+            </aside>
           </div>
           <div
             className="gift-stage relative isolate mx-auto flex min-h-80 w-full max-w-md items-center justify-center sm:min-h-96 lg:min-h-[440px]"
