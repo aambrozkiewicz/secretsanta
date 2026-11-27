@@ -224,7 +224,7 @@ export function CardSpread({
   );
 }
 
-function LabelHole({ t }: { t: Dictionary }) {
+function LabelHole() {
   return (
     <span className="gift-label-hole" aria-hidden="true">
       <svg viewBox="0 0 24 24" fill="none">
@@ -237,7 +237,6 @@ function LabelHole({ t }: { t: Dictionary }) {
         />
         <path d="M8 12h8m-4-4v8" stroke="currentColor" />
       </svg>
-      <span className="gift-label-hole-note">{t.giftHoleMark}</span>
     </span>
   );
 }
@@ -254,7 +253,7 @@ function LabelCover({
       className={`gift-label-cover${compact ? ' gift-label-cover--compact' : ''}`}
     >
       {compact && <span className="gift-label-frame" aria-hidden="true" />}
-      <LabelHole t={t} />
+      <LabelHole />
       <Bow />
       <p className="gift-label-cover-title">
         Secret
@@ -279,7 +278,7 @@ export function SimpleLabel({
   if (compact) return <LabelCover t={t} compact />;
   const inscription = (
     <div className="gift-simple-label">
-      <LabelHole t={t} />
+      <LabelHole />
       <Bow />
       <FittedCopy className="gift-label-copy">
         <p className="gift-artwork-eyebrow">{t.giftFor}</p>
@@ -298,7 +297,7 @@ export function SimpleLabel({
     <div className="gift-label-spread">
       <div className="gift-label-panels">
         <div className="gift-label-back">
-          <LabelHole t={t} />
+          <LabelHole />
           {side === 'outside' ? (
             <div className="gift-back-colophon">
               <Bow />

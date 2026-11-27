@@ -107,7 +107,7 @@ export default async function Home() {
     <>
       <section
         aria-label={t.heroLabel}
-        className="flex min-h-[calc(100dvh-7.5rem)] flex-col sm:min-h-[calc(100dvh-8rem)]"
+        className="landing-page flex min-h-[calc(100dvh-7.5rem)] flex-col sm:min-h-[calc(100dvh-8rem)]"
       >
         <div className="grid flex-1 items-center gap-4 pb-10 pt-3 sm:pb-14 lg:grid-cols-[1.1fr_1fr] lg:gap-8 lg:py-12">
           <div className="relative z-10">

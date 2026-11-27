@@ -90,18 +90,20 @@ export function GiftLabels({ name }: { name: string }) {
                     className="peer sr-only"
                   />
                   <span
-                    className="gift-design-sample block overflow-hidden rounded-lg border-2 border-transparent p-1 peer-checked:border-burgundy peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-burgundy"
+                    className="gift-design-sample block overflow-hidden rounded-lg border-2 border-transparent peer-checked:border-burgundy peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-burgundy"
                     aria-hidden="true"
                   >
-                    {item === 'card' ? (
-                      <CardFront t={t} />
-                    ) : item === 'label' ? (
-                      <SimpleLabel {...artwork} compact />
-                    ) : (
-                      <span className="gift-staple-sample">
-                        <StapleTag {...artwork} compact />
-                      </span>
-                    )}
+                    <span className="gift-design-artwork">
+                      {item === 'card' ? (
+                        <CardFront t={t} />
+                      ) : item === 'label' ? (
+                        <SimpleLabel {...artwork} compact />
+                      ) : (
+                        <span className="gift-staple-sample">
+                          <StapleTag {...artwork} compact />
+                        </span>
+                      )}
+                    </span>
                   </span>
                   <span className="mt-2 flex items-start justify-between gap-1 text-[11px] font-medium sm:text-xs">
                     {titles[item]}

@@ -120,10 +120,7 @@ test('three A4 projects print the correct pages, with a folded cover and persona
       await expect(
         printed.locator('.gift-paper').nth(1).locator('.gift-recipient'),
       ).toHaveText('Łucja');
-      await expect(outside.locator('.gift-label-hole-note')).toHaveText([
-        t.giftHoleMark,
-        t.giftHoleMark,
-      ]);
+      await expect(printed.locator('.gift-label-hole-note')).toHaveCount(0);
       const back = (await holes.nth(0).boundingBox())!;
       const front = (await holes.nth(1).boundingBox())!;
       const backCentre = back.x + back.width / 2;
@@ -255,4 +252,41 @@ test('English projects fit long names and custom wishes and support keyboard sel
   ).toBeHidden();
   await page.getByRole('tab', { name: t.tabLetter, exact: true }).click();
   await expect(page.getByLabel(t.wishList)).toBeVisible();
+});
+
+test('mobile projects keep the complete artwork inside each sample', async ({
+  page,
+}, testInfo) => {
+  await db.person.update({
+    where: { token },
+    data: { name: 'Olek', revealedAt: new Date() },
+  });
+  await page.goto(`/pl/s/${token}/`);
+  await page.getByRole('tab', { name: pl.tabPrint, exact: true }).click();
+  for (const width of [320, 375, 402]) {
+    await page.setViewportSize({ width, height: 874 });
+    const samplesFit = await page
+      .locator('.gift-design-sample')
+      .evaluateAll((samples) =>
+        samples.every((sample) => {
+          const frame = sample.getBoundingClientRect();
+          const artwork = sample
+            .querySelector(
+              '.gift-card-front, .gift-label-cover, .gift-staple-sample',
+            )!
+            .getBoundingClientRect();
+          return (
+            artwork.left >= frame.left + 1 &&
+            artwork.right <= frame.right - 1 &&
+            artwork.top >= frame.top + 1 &&
+            artwork.bottom <= frame.bottom - 1
+          );
+        }),
+      );
+    expect(samplesFit, `Artwork fits at ${width}px`).toBe(true);
+    await page.screenshot({
+      path: testInfo.outputPath(`participant-${width}.png`),
+      fullPage: true,
+    });
+  }
 });

@@ -63,11 +63,11 @@ export function Participant({
   }, [token]);
   return (
     <>
-      <h1 className="break-words font-mediuma tracking-tight sm:text-4xl">
+      <h1 className="break-words text-2xl font-semibold leading-tight tracking-tight sm:text-4xl">
         {format(t.greeting, { name })}
       </h1>
       <section
-        className="my-8 flex flex-col gap-5 rounded-xl bg-[#f7eee0] p-5 sm:flex-row sm:items-center sm:justify-between sm:p-7"
+        className="mt-5 mb-6 flex flex-col gap-5 rounded-xl bg-[#f7eee0] p-5 sm:my-8 sm:flex-row sm:items-center sm:justify-between sm:p-7"
         aria-live="polite"
       >
         <div className="flex items-center gap-4">
