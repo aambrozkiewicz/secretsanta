@@ -25,6 +25,7 @@ model Person {
   wishes      String @default("")
   locale      String @default("pl")
   openedAt    DateTime?
+  revealedAt  DateTime?
   revision    Int @default(0)
   updatedAt   DateTime @updatedAt
   @@unique([exchangeId, email])

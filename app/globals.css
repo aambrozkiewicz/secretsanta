@@ -39,6 +39,10 @@ textarea {
   background: #efd6d5;
 }
 
+.app-shell:has(.participant-page) > main {
+  padding-top: 0.75rem;
+}
+
 .gift-stage {
   background: radial-gradient(
     ellipse at center,
@@ -71,5 +75,485 @@ html {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+}
+
+/* All three projects are laid out on A4; cqw keeps paper and preview identical. */
+.gift-paper {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 190 / 276;
+  background: white;
+  overflow: hidden;
+}
+.gift-paper--card {
+  aspect-ratio: 277 / 189;
+}
+.gift-card-spread {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+  height: 100%;
+}
+.gift-card-panel,
+.gift-simple-label,
+.gift-label-back,
+.gift-label-cover,
+.gift-staple-tag {
+  position: relative;
+  container-type: inline-size;
+  overflow: hidden;
+  color: #254e3e;
+}
+.gift-card-panel {
+  height: 100%;
+  background: #fffcf5;
+}
+.gift-card-front {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 9% 9% 8%;
+  text-align: center;
+}
+.gift-card-front::before {
+  position: absolute;
+  inset: 4%;
+  border: 1px solid #b8bfaa;
+  content: '';
+  pointer-events: none;
+}
+.gift-card-eyebrow,
+.gift-artwork-eyebrow {
+  font-size: calc(3cqw * var(--gift-copy-scale, 1));
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.gift-tree {
+  width: 91%;
+  margin-top: 4cqw;
+  margin-bottom: 1cqw;
+  flex-shrink: 1;
+  min-height: 0;
+}
+.gift-front-title {
+  max-width: 100%;
+  white-space: pre-line;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 10cqw;
+  line-height: 1.12;
+  letter-spacing: -0.045em;
+}
+.gift-front-footer {
+  margin-top: 5cqw;
+  font-size: 2.5cqw;
+  line-height: 1.5;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #9b3440;
+}
+.gift-card-back {
+  background: #f6f3e9;
+}
+.gift-back-colophon {
+  position: absolute;
+  inset: auto 15% 10%;
+  text-align: center;
+}
+.gift-bow {
+  width: 22%;
+  margin-inline: auto;
+  color: #9b3440;
+}
+.gift-back-colophon > p:first-of-type {
+  margin-top: 3cqw;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 6cqw;
+}
+.gift-back-colophon > p:last-of-type {
+  margin-top: 2cqw;
+  font-size: 2.5cqw;
+  line-height: 1.6;
+}
+.gift-card-inner-left {
+  background: #fffef9;
+}
+.gift-card-inner-left > .gift-bow {
+  position: absolute;
+  width: 15%;
+  top: 48%;
+  left: 42.5%;
+  color: #b4bea8;
+}
+.gift-card-inscription {
+  background: #fffef9;
+}
+.gift-inscription-copy {
+  position: absolute;
+  inset: 12% 13%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: calc(5cqw * var(--gift-copy-scale, 1));
+  text-align: center;
+}
+.gift-recipient {
+  width: 100%;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: calc(var(--gift-name-size) * var(--gift-copy-scale, 1));
+  font-style: italic;
+  line-height: 1.12;
+  letter-spacing: -0.045em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.gift-small-rule {
+  display: block;
+  width: 12%;
+  height: 1px;
+  background: #b28b4b;
+  flex-shrink: 0;
+}
+.gift-card-message {
+  width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: calc(4.5cqw * var(--gift-copy-scale, 1));
+  line-height: 1.65;
+}
+.gift-card-signature {
+  font-size: calc(3cqw * var(--gift-copy-scale, 1));
+  line-height: 1.6;
+}
+.gift-fold-guide {
+  position: absolute;
+  inset: 0 auto 0 50%;
+  border-left: 1px dashed #c7cabe;
+  pointer-events: none;
+}
+.gift-simple-label,
+.gift-label-cover {
+  width: 100%;
+  height: 100%;
+  background: #fffefa;
+  color: #9b3440;
+}
+.gift-label-frame {
+  position: absolute;
+  inset: 5%;
+  border: 1px solid #be8e91;
+}
+.gift-label-frame::after {
+  position: absolute;
+  inset: 1.2%;
+  border: 1px dotted #d1a8a6;
+  content: '';
+}
+.gift-simple-label > .gift-bow,
+.gift-label-cover > .gift-bow {
+  position: absolute;
+  top: 20%;
+  left: 35%;
+  width: 30%;
+}
+.gift-label-copy {
+  position: absolute;
+  inset: 42% 13% 25%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(6cqw * var(--gift-copy-scale, 1));
+  text-align: center;
+}
+.gift-label-signature {
+  font-size: calc(3cqw * var(--gift-copy-scale, 1));
+  line-height: 1.5;
+  text-align: center;
+}
+.gift-label-greeting {
+  position: absolute;
+  inset: auto 10% 12%;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 5cqw;
+  font-style: italic;
+  text-align: center;
+}
+.gift-staple-placement {
+  position: absolute;
+  top: 16%;
+  left: 35.5263%;
+  width: 28.9474%;
+}
+.gift-staple-tag {
+  aspect-ratio: 55 / 127.5;
+  width: 100%;
+  color: #345c48;
+}
+.gift-staple-outline {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.gift-staple-mark {
+  position: absolute;
+  top: 3.45%;
+  left: 77%;
+  right: 7%;
+  text-align: center;
+  font-size: 3cqw;
+  line-height: 1.4;
+  color: #9b3440;
+}
+.gift-staple-copy {
+  position: absolute;
+  inset: 29.4% 12% 54%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(4cqw * var(--gift-copy-scale, 1));
+  text-align: center;
+}
+.gift-staple-copy .gift-artwork-eyebrow {
+  font-size: calc(3.5cqw * var(--gift-copy-scale, 1));
+}
+.gift-staple-copy .gift-recipient {
+  font-size: calc(var(--gift-name-size) * 0.8 * var(--gift-copy-scale, 1));
+}
+.gift-staple-copy .gift-label-signature {
+  font-size: calc(3.6cqw * var(--gift-copy-scale, 1));
+}
+.gift-staple-greeting {
+  position: absolute;
+  top: 66.5%;
+  left: 10%;
+  right: 10%;
+  color: #9b3440;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 6.5cqw;
+  font-style: italic;
+  line-height: 1.3;
+  text-align: center;
+}
+.gift-inscription-copy > *,
+.gift-label-copy > *,
+.gift-staple-copy > * {
+  flex-shrink: 0;
+}
+.gift-design-sample {
+  background: #eeefea;
+  aspect-ratio: 190 / 276;
+}
+.gift-design-sample > .gift-card-front {
+  aspect-ratio: 190 / 276;
+}
+.gift-staple-sample {
+  display: flex;
+  height: 100%;
+  align-items: center;
+  padding-inline: 12%;
+  background: #fff;
+}
+.gift-staple-tag--compact {
+  aspect-ratio: 220 / 297;
+  flex-shrink: 0;
+}
+/* Leave room around the body so the miniature does not clip its outline. */
+.gift-staple-tag--compact .gift-staple-edition {
+  top: 5.7%;
+}
+.gift-staple-tag--compact .gift-staple-copy {
+  inset: 23.9% 12% 47.6%;
+}
+.gift-staple-tag--compact .gift-staple-greeting {
+  top: 87.6%;
+}
+.gift-design-option:hover .gift-design-sample {
+  background: #e1e5dc;
+}
+.gift-preview-stage {
+  background-color: #f1f2ed;
+  background-image: radial-gradient(#cbd0c8 0.65px, transparent 0.65px);
+  background-size: 10px 10px;
+}
+.gift-preview {
+  width: 100%;
+  max-width: 340px;
+  margin-inline: auto;
+  padding: 3.5%;
+  background: white;
+  box-shadow: 0 4px 20px #23302418;
+}
+.gift-preview--card {
+  max-width: none;
+  padding: 2.5%;
+}
+.gift-print-root {
+  position: absolute;
+  left: -100000px;
+  display: block;
+  visibility: hidden;
+  width: 190mm;
+}
+.gift-print-root--card,
+.gift-print-root--label {
+  width: 277mm;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 10mm;
+  }
+  @page gift-card {
+    size: A4 landscape;
+    margin: 10mm;
+  }
+  html:has(.gift-print-root),
+  body:has(.gift-print-root) {
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+    background: white !important;
+  }
+  body:has(.gift-print-root) > :not(.gift-print-root) {
+    display: none !important;
+  }
+  .gift-print-root {
+    position: static;
+    visibility: visible;
+    display: block;
+    width: 190mm;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .gift-print-root--card {
+    width: 277mm;
+  }
+  .gift-print-root > .gift-paper {
+    width: 190mm;
+    height: 276mm;
+    break-inside: avoid;
+    break-after: page;
+  }
+  .gift-print-root--card > .gift-paper {
+    page: gift-card;
+    width: 277mm;
+    height: 189mm;
+  }
+  .gift-print-root > .gift-paper:last-child {
+    break-after: auto;
+  }
+}
+
+.gift-paper--label {
+  aspect-ratio: 277 / 189;
+}
+.gift-preview--label {
+  max-width: none;
+}
+.gift-label-placement {
+  position: absolute;
+  /* Centre a 140 × 90 mm spread on both sides of the A4 sheet. */
+  inset: 26.190476% 24.729242%;
+}
+.gift-label-spread {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #fffefa;
+}
+.gift-label-panels {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.gift-label-back {
+  background: #fcf7f2;
+  color: #9b3440;
+}
+.gift-label-back .gift-back-colophon {
+  inset: 38% 13% auto;
+}
+.gift-label-spread > .gift-label-frame {
+  inset: 0;
+}
+.gift-label-cover-title {
+  position: absolute;
+  inset: 43% 13% auto;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 17cqw;
+  line-height: 1.1;
+  text-align: center;
+}
+.gift-label-inner-bow {
+  position: absolute;
+  top: 45%;
+  left: 39%;
+  opacity: 0.4;
+}
+/* A closed booklet is 70 × 90 mm. Hole Ø6 mm, 10 mm from the
+   top and the spine: upper left on the cover, mirrored on the back. */
+.gift-label-hole {
+  position: absolute;
+  top: 11.111111%;
+  left: 14.285714%;
+  width: 8.571429%;
+  transform: translate(-50%, -50%);
+  color: #9b3440;
+}
+.gift-label-back > .gift-label-hole {
+  left: 85.714286%;
+}
+.gift-label-hole > svg {
+  display: block;
+  width: 100%;
+}
+.gift-label-hole-note {
+  position: absolute;
+  top: 125%;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 2.2cqw;
+  line-height: 1.4;
+}
+.gift-label-cover--compact {
+  aspect-ratio: 190 / 276;
+}
+.gift-edition {
+  font-family: var(--font-sans);
+  font-style: normal;
+  font-size: 1.8cqw;
+}
+.gift-staple-edition {
+  position: absolute;
+  top: 18.8%;
+  left: 10%;
+  right: 10%;
+  text-align: center;
+  font-size: 3.6cqw;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+@media print {
+  .gift-print-root--label {
+    width: 277mm;
+  }
+  .gift-print-root--label > .gift-paper {
+    page: gift-card;
+    width: 277mm;
+    height: 189mm;
   }
 }

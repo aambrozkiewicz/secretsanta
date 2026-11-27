@@ -124,6 +124,9 @@ test('draw, invitations, private access, wishes and notification work together',
     participant.getByRole('heading', { name: /Robisz prezent:/ }),
   ).not.toContainText('Ania');
   await participant
+    .getByRole('tab', { name: 'Twój list', exact: true })
+    .click();
+  await participant
     .getByLabel('Twoja lista życzeń')
     .fill(
       'Dobra książka i herbata. https://example.com/prezent <script>alert(1)</script>',
@@ -164,6 +167,12 @@ test('draw, invitations, private access, wishes and notification work together',
   await expect(participant.getByRole('status')).toContainText('już zapisany');
   expect(messages.length).toBe(4);
   await participant.reload();
+  await expect(
+    participant.getByRole('heading', { name: /Robisz prezent:/ }),
+  ).toBeVisible();
+  await participant
+    .getByRole('tab', { name: 'Twój list', exact: true })
+    .click();
   await expect(participant.getByLabel('Twoja lista życzeń')).toHaveValue(
     /Dobra książka/,
   );
@@ -279,6 +288,7 @@ test('English URL overrides the browser for the draw, actions, private pages and
   await sam.goto(links.find((link) => link.to === 'sam@example.com')!.url);
   await expect(sam.getByRole('heading', { name: 'Cześć, Sam.' })).toBeVisible();
   // Saving a list also records the participant's language before notifying their Santa.
+  await sam.getByRole('tab', { name: 'Twój list', exact: true }).click();
   await sam.getByLabel('Twoja lista życzeń').fill('Herbata i książka');
   await sam.getByRole('button', { name: 'Zapisz list' }).click();
   await expect(sam.getByRole('status')).toContainText('List zapisany');
@@ -286,6 +296,7 @@ test('English URL overrides the browser for the draw, actions, private pages and
   expect(messages[2].to).toBe('alex@example.com');
   expect(messages[2].text).toContain('lang="en"');
   expect(messages[2].text).toContain('Read the wish list');
+  await alex.getByRole('tab', { name: 'Your letter', exact: true }).click();
   await alex.getByLabel('Your wish list').fill('A good book');
   await alex.getByRole('button', { name: 'Save wish list' }).click();
   await expect(alex.getByRole('status')).toContainText('Wish list saved.');

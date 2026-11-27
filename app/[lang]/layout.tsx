@@ -33,8 +33,8 @@ export default async function RootLayout({
     <html lang={locale}>
       <body className="min-h-screen font-sans antialiased">
         <LocaleProvider locale={locale}>
-          <div className="mx-auto flex min-h-screen max-w-6xl flex-col">
-            <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-6 py-7 sm:px-10">
+          <div className="app-shell mx-auto flex min-h-screen max-w-6xl flex-col">
+            <header className="mx-auto mt-3 flex w-[calc(100%-2.5rem)] max-w-3xl flex-wrap items-center justify-between gap-3 py-3 sm:w-[calc(100%-5rem)]">
               <Link
                 href={`/${locale}/`}
                 className="flex items-center gap-2.5 text-lg font-semibold tracking-tight"
@@ -43,7 +43,9 @@ export default async function RootLayout({
                 Secret Santa
               </Link>
               <div className="flex flex-wrap items-center gap-4">
-                <span className="text-xs text-muted">{t.tagline}</span>
+                <span className="hidden text-xs text-muted sm:inline">
+                  {t.tagline}
+                </span>
                 <LanguageSwitcher />
               </div>
             </header>

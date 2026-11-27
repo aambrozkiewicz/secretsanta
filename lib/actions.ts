@@ -183,6 +183,23 @@ export async function saveWishes(
   };
 }
 
+export async function revealRecipient(token: string): Promise<ActionResult> {
+  const t = await getTranslations();
+  if (!/^[a-f0-9]{64}$/.test(token)) return { error: t.invalidLink };
+  const person = await db.person.findUnique({
+    where: { token },
+    select: { id: true, recipientId: true },
+  });
+  if (!person?.recipientId) return { error: t.drawNotFound };
+  // Preserve the first reveal time, including concurrent clicks in other tabs.
+  await db.person.updateMany({
+    where: { id: person.id, revealedAt: null },
+    data: { revealedAt: new Date() },
+  });
+  for (const locale of ['pl', 'en']) revalidatePath(`/${locale}/s/${token}/`);
+  return {};
+}
+
 export async function markLinkOpened(token: string): Promise<void> {
   if (!/^[a-f0-9]{64}$/.test(token)) return;
   const locale = await getLocale();
