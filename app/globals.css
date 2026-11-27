@@ -47,6 +47,10 @@ textarea {
   padding-top: 0.75rem;
 }
 
+.app-shell:has(.participant-page) > header {
+  max-width: var(--container-3xl);
+}
+
 .gift-stage {
   background: radial-gradient(
     ellipse at center,

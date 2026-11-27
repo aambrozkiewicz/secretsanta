@@ -13,6 +13,7 @@ import {
 } from '@/lib/actions';
 import { Eyebrow, Feedback, input, sheet } from './ui';
 import { GiftLabels } from './gift-labels';
+import { SantaWalk } from './santa-walk';
 function LetterText({ text }: { text: string }) {
   return (
     <p className="whitespace-pre-wrap break-words text-sm leading-8 sm:text-base">
@@ -192,9 +193,12 @@ export function Participant({
                 />
               </div>
             ) : (
-              <p className="rounded-xl border border-line bg-paper p-5 text-center text-sm leading-6 text-muted">
-                {t.waitingLetter}
-              </p>
+              <div className="overflow-hidden rounded-xl border border-line bg-paper p-5 text-center">
+                <SantaWalk />
+                <p className="mx-auto max-w-md text-sm leading-6 text-muted">
+                  {t.waitingLetter}
+                </p>
+              </div>
             )}
           </div>
         )}

@@ -1,0 +1,98 @@
+.scene {
+  display: block;
+  width: 100%;
+  max-width: 480px;
+  height: auto;
+  margin: -0.5rem auto 0.75rem;
+  overflow: hidden;
+}
+
+.walker {
+  transform: translateX(195px);
+}
+
+.landscape {
+  animation: landscape 16s linear infinite;
+}
+
+.body {
+  animation: bob 0.6s ease-in-out infinite;
+}
+
+.frontLeg,
+.backLeg {
+  transform-origin: 45px 120px;
+  animation: step 0.6s ease-in-out infinite alternate;
+}
+
+.backLeg {
+  animation-delay: -0.6s;
+}
+
+.arm {
+  transform-origin: 53px 85px;
+  animation: sway 1.2s ease-in-out infinite alternate;
+}
+
+.sack {
+  transform-origin: 25px 75px;
+  animation: sway 1.2s ease-in-out -0.6s infinite alternate;
+}
+
+/* One pair of prints passes every full stride; the clip reveals them at his feet. */
+.trail {
+  opacity: 0.65;
+  animation: trail 1.2s linear infinite;
+}
+
+@keyframes landscape {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-480px);
+  }
+}
+
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes step {
+  from {
+    transform: rotate(22deg);
+  }
+  to {
+    transform: rotate(-22deg);
+  }
+}
+
+@keyframes sway {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(5deg);
+  }
+}
+
+@keyframes trail {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-58px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene * {
+    animation: none;
+  }
+}
