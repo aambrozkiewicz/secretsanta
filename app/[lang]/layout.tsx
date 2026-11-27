@@ -34,7 +34,7 @@ export default async function RootLayout({
       <body className="min-h-screen font-sans antialiased">
         <LocaleProvider locale={locale}>
           <div className="app-shell mx-auto flex min-h-screen max-w-6xl flex-col">
-            <header className="mx-auto mt-3 flex w-[calc(100%-2.5rem)] max-w-3xl flex-wrap items-center justify-between gap-3 py-3 sm:w-[calc(100%-5rem)]">
+            <header className="mx-auto mt-3 flex w-[calc(100%-2.5rem)] flex-wrap items-center justify-between gap-3 py-3 sm:w-[calc(100%-5rem)]">
               <Link
                 href={`/${locale}/`}
                 className="flex items-center gap-2.5 text-lg font-semibold tracking-tight"

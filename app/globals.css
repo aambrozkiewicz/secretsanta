@@ -39,10 +39,6 @@ textarea {
   background: #efd6d5;
 }
 
-.app-shell:has(.landing-page) > header {
-  max-width: none;
-}
-
 .app-shell:has(.landing-page) > main {
   padding-top: 0;
 }
