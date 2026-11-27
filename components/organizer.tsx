@@ -1,4 +1,6 @@
 'use client';
+import { useTranslations } from '@/components/locale-provider';
+import { format } from '@/lib/i18n';
 import { Button } from '@/components/button';
 import { useState, useTransition } from 'react';
 import { ArrowUpRight, Plus, X } from 'lucide-react';
@@ -6,6 +8,7 @@ import { createExchange, type ActionResult } from '@/lib/actions';
 import { Feedback, input, sheet } from './ui';
 type Person = { name: string; email: string };
 export function Organizer({ passwordRequired }: { passwordRequired: boolean }) {
+  const t = useTranslations();
   const [people, setPeople] = useState<Person[]>([]);
   const [result, setResult] = useState<ActionResult>({});
   const [pending, startTransition] = useTransition();
@@ -17,11 +20,11 @@ export function Organizer({ passwordRequired }: { passwordRequired: boolean }) {
     const name = String(data.get('name')).trim(),
       email = String(data.get('email')).trim().toLowerCase();
     if (!name) {
-      setResult({ error: 'Podaj imię uczestnika.' });
+      setResult({ error: t.nameRequired });
       return;
     }
     if (people.some((p) => p.email === email)) {
-      setResult({ error: 'Ten adres jest już na liście.' });
+      setResult({ error: t.duplicateEmail });
       return;
     }
     setPeople([...people, { name, email }]);
@@ -43,8 +46,7 @@ export function Organizer({ passwordRequired }: { passwordRequired: boolean }) {
         if (response.success) window.location.reload();
       } catch {
         setResult({
-          error:
-            'Nie udało się potwierdzić wyniku. Odśwież stronę, zanim spróbujesz ponownie.',
+          error: t.drawFailed,
         });
       }
     });
@@ -52,12 +54,14 @@ export function Organizer({ passwordRequired }: { passwordRequired: boolean }) {
   return (
     <section className={sheet}>
       <div className="mb-2 flex items-center justify-between">
-        <h2 className="text-lg font-medium">Wasza lista</h2>
-        <span className="text-xs text-muted">{people.length} / 50 os.</span>
+        <h2 className="text-lg font-medium">{t.yourList}</h2>
+        <span className="text-xs text-muted">
+          {people.length} / 50 {t.peopleUnit}
+        </span>
       </div>
       {!people.length && (
         <p className="border-b border-line py-5 text-sm text-muted">
-          Każda niespodzianka zaczyna się od pierwszej osoby.
+          {t.emptyList}
         </p>
       )}
       {people.map((p) => (
@@ -75,7 +79,7 @@ export function Organizer({ passwordRequired }: { passwordRequired: boolean }) {
           <Button
             disabled={pending}
             type="button"
-            aria-label={`Usuń ${p.name}`}
+            aria-label={format(t.remove, { name: p.name })}
             iconOnly
             onClick={() => {
               setPeople(people.filter((x) => x.email !== p.email));
@@ -92,10 +96,10 @@ export function Organizer({ passwordRequired }: { passwordRequired: boolean }) {
           className="mt-5 grid gap-3 sm:grid-cols-[1fr_1.4fr_auto] sm:items-end"
         >
           <label className="text-xs text-muted">
-            Imię
+            {t.name}
             <input
               name="name"
-              placeholder="np. Ola"
+              placeholder={t.namePlaceholder}
               maxLength={60}
               required
               disabled={pending}
@@ -104,7 +108,7 @@ export function Organizer({ passwordRequired }: { passwordRequired: boolean }) {
             />
           </label>
           <label className="text-xs text-muted">
-            Adres e-mail
+            {t.email}
             <input
               name="email"
               type="email"
@@ -117,15 +121,15 @@ export function Organizer({ passwordRequired }: { passwordRequired: boolean }) {
             />
           </label>
           <Button type="submit" disabled={pending}>
-            Dodaj <Plus className="size-4" />
+            {t.add} <Plus className="size-4" />
           </Button>
         </form>
       )}
       <div className="mt-6 flex flex-col gap-4 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-xs leading-6 text-muted">
-          Każdy otrzyma prywatny link do swojego losowania.
+          {t.privateLink}
           <br />
-          Nikt nie wylosuje samego siebie.
+          {t.noSelf}
         </p>
         <Button
           type="button"
@@ -136,19 +140,18 @@ export function Organizer({ passwordRequired }: { passwordRequired: boolean }) {
             setResult({});
           }}
         >
-          Przejdź do losowania <ArrowUpRight className="size-4" />
+          {t.continueDraw} <ArrowUpRight className="size-4" />
         </Button>
       </div>
       {confirming && (
         <form onSubmit={draw} className="mt-6 rounded-lg bg-cream p-5">
-          <h3 className="font-medium">Lista jest kompletna?</h3>
+          <h3 className="font-medium">{t.completeList}</h3>
           <p className="mt-2 text-sm leading-6 text-muted">
-            Wylosujemy pary dla {people.length} osób i wyślemy wiadomości. Po
-            losowaniu nie można zmienić uczestników ani losować ponownie.
+            {format(t.drawConfirmation, { count: people.length })}
           </p>
           {passwordRequired && (
             <label className="mt-4 block text-xs text-muted">
-              Hasło organizatora
+              {t.password}
               <input
                 type="password"
                 name="password"
@@ -166,14 +169,14 @@ export function Organizer({ passwordRequired }: { passwordRequired: boolean }) {
               className="mt-1 accent-burgundy"
               disabled={pending}
             />
-            Potwierdzam listę i chcę wysłać zaproszenia.
+            {t.confirmList}
           </label>
           <Button
             type="submit"
             className="mt-5 w-full sm:w-auto"
             disabled={pending}
           >
-            {pending ? 'Trwa losowanie…' : 'Losuj i wyślij linki'}
+            {pending ? t.drawing : t.drawAndSend}
             <ArrowUpRight className="size-4" />
           </Button>
         </form>

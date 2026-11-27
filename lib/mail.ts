@@ -13,7 +13,7 @@ export function appUrl() {
   return url.origin;
 }
 export function participantUrl(token: string) {
-  return `${appUrl()}/s/${token}`;
+  return `${appUrl()}/s/${token}/`;
 }
 
 /** Durable outbox. A short claim prevents concurrent requests sending the same job. */

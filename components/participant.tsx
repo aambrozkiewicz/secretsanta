@@ -1,4 +1,6 @@
 'use client';
+import { useTranslations } from '@/components/locale-provider';
+import { format } from '@/lib/i18n';
 import { Button } from '@/components/button';
 import { useEffect, useState, useTransition } from 'react';
 import { Gift, ArrowUpRight, MailOpen, Sparkles } from 'lucide-react';
@@ -37,6 +39,7 @@ export function Participant({
   wishes: string;
   recipient: { name: string; wishes: string };
 }) {
+  const t = useTranslations();
   const [revealed, setRevealed] = useState(false);
   const [text, setText] = useState(wishes);
   const [result, setResult] = useState<ActionResult>({});
@@ -48,13 +51,11 @@ export function Participant({
   }, [token]);
   return (
     <>
-      <Eyebrow>TWÓJ PRYWATNY ŚWIĄTECZNY KĄCIK</Eyebrow>
+      <Eyebrow>{t.privateEyebrow}</Eyebrow>
       <h1 className="mt-4 break-words text-3xl font-medium tracking-tight sm:text-4xl">
-        Cześć, {name}.
+        {format(t.greeting, { name })}
       </h1>
-      <p className="mt-4 text-sm text-muted">
-        Ktoś czeka na prezent właśnie od Ciebie.
-      </p>
+      <p className="mt-4 text-sm text-muted">{t.someoneWaiting}</p>
       <section
         className="my-8 rounded-xl bg-[#f7eee0] p-5 sm:p-7"
         aria-live="polite"
@@ -64,19 +65,15 @@ export function Participant({
           <div className="min-w-0">
             {revealed ? (
               <>
-                <p className="text-xs text-muted">Twój świąteczny sekret</p>
+                <p className="text-xs text-muted">{t.yourSecret}</p>
                 <h2 className="mt-1 break-words text-xl font-medium">
-                  Robisz prezent: {recipient.name}
+                  {format(t.givingTo, { name: recipient.name })}
                 </h2>
               </>
             ) : (
               <>
-                <p className="mb-3 text-sm">
-                  Gotowa / gotowy poznać swój sekret?
-                </p>
-                <Button onClick={() => setRevealed(true)}>
-                  Odkryj, komu robisz prezent
-                </Button>
+                <p className="mb-3 text-sm">{t.readyReveal}</p>
+                <Button onClick={() => setRevealed(true)}>{t.reveal}</Button>
               </>
             )}
           </div>
@@ -94,7 +91,7 @@ export function Participant({
                 <div className="mb-5 flex items-center gap-2 border-b border-gold/15 pb-4 pr-10 text-gold">
                   <Sparkles className="size-3.5 shrink-0" aria-hidden="true" />
                   <p className="break-words text-xs font-medium tracking-wide">
-                    Świąteczne marzenia · {recipient.name}
+                    {format(t.dreamsOf, { name: recipient.name })}
                   </p>
                 </div>
                 <LetterText text={recipient.wishes} />
@@ -105,21 +102,18 @@ export function Participant({
               </div>
             ) : (
               <p className="mt-3 text-sm leading-6 text-muted">
-                List jeszcze do nas nie dotarł. Gdy będzie gotowy, dostaniesz
-                powiadomienie e-mail.
+                {t.waitingLetter}
               </p>
             )}
           </div>
         )}
       </section>
       <section className={sheet}>
-        <Eyebrow>LIST DO ŚWIĘTEGO MIKOŁAJA</Eyebrow>
+        <Eyebrow>{t.letterEyebrow}</Eyebrow>
         <h2 className="mt-3 text-2xl font-medium tracking-tight">
-          A o czym Ty marzysz?
+          {t.yourDreams}
         </h2>
-        <p className="mt-3 mb-5 text-sm leading-6 text-muted">
-          Podpowiedz swojemu Mikołajowi, co sprawiłoby Ci radość.
-        </p>
+        <p className="mt-3 mb-5 text-sm leading-6 text-muted">{t.hintSanta}</p>
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -129,14 +123,14 @@ export function Participant({
                 router.refresh();
               } catch {
                 setResult({
-                  error: 'Nie udało się zapisać listu. Spróbuj ponownie.',
+                  error: t.saveFailed,
                 });
               }
             });
           }}
         >
           <label htmlFor="wishes" className="text-xs text-muted">
-            Twoja lista życzeń
+            {t.wishList}
           </label>
           <textarea
             id="wishes"
@@ -147,32 +141,30 @@ export function Participant({
             rows={6}
             disabled={pending}
             className={input}
-            placeholder="Drogi Mikołaju, w tym roku ucieszyłaby mnie dobra książka, herbata albo coś zrobionego własnoręcznie…"
+            placeholder={t.wishesPlaceholder}
           />
           <p className="mt-2 text-right text-xs text-muted">
             {text.length} / 5000
           </p>
           <div className="mt-5 flex flex-col gap-4 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-xs leading-6 text-muted">
-              Możesz dodać linki i kilka słów o sobie.
+              {t.addLinks}
               <br />
-              List zobaczy tylko osoba, która Cię wylosowała.
+              {t.onlySanta}
             </p>
             <Button type="submit" disabled={pending || !text.trim()}>
-              {pending ? 'Zapisywanie…' : 'Zapisz list'}
+              {pending ? t.saving : t.saveLetter}
               <ArrowUpRight className="size-4" />
             </Button>
           </div>
         </form>
         <Feedback {...result} />
         {wishes && (
-          <p className="mt-4 text-xs text-muted">
-            List możesz edytować. Po zmianie powiadomimy Twojego Mikołaja.
-          </p>
+          <p className="mt-4 text-xs text-muted">{t.editableLetter}</p>
         )}
       </section>
       <p className="mt-6 text-center text-xs leading-6 text-muted">
-        Zachowaj swój link dla siebie. To klucz do Twojej niespodzianki.
+        {t.keepLink}
       </p>
     </>
   );

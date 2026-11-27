@@ -23,6 +23,7 @@ model Person {
   recipient   Person? @relation("Assignment", fields: [recipientId], references: [id])
   santa       Person? @relation("Assignment")
   wishes      String @default("")
+  locale      String @default("pl")
   openedAt    DateTime?
   revision    Int @default(0)
   updatedAt   DateTime @updatedAt
@@ -34,6 +35,7 @@ model Mail {
   exchange    Exchange @relation(fields: [exchangeId], references: [id], onDelete: Cascade)
   key         String @unique
   to          String
+  locale      String @default("pl")
   subject     String
   text        String
   sentAt      DateTime?

@@ -1,4 +1,6 @@
 'use client';
+import { useTranslations } from '@/components/locale-provider';
+import { format } from '@/lib/i18n';
 import { Button } from '@/components/button';
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
@@ -6,6 +8,7 @@ import { retryMail, type ActionResult } from '@/lib/actions';
 import { Feedback } from './ui';
 
 export function DeliveryStatus({ pending }: { pending: number }) {
+  const t = useTranslations();
   const [busy, startTransition] = useTransition();
   const [result, setResult] = useState<ActionResult>({});
   const router = useRouter();
@@ -14,11 +17,11 @@ export function DeliveryStatus({ pending }: { pending: number }) {
       <div className="flex flex-wrap gap-3 items-center">
         <p className="text-sm text-muted" role="status">
           {pending
-            ? `Zaproszenia oczekujące na wysyłkę: ${pending}. Odśwież status za chwilę lub ponów wysyłkę.`
-            : 'Wszystkie zaproszenia zostały wysłane.'}
+            ? format(t.pendingCount, { count: pending })
+            : t.invitationsSent}
         </p>
         <Button disabled={busy} onClick={() => router.refresh()}>
-          Odśwież status
+          {t.refreshStatus}
         </Button>
         {pending > 0 && (
           <Button
@@ -30,13 +33,13 @@ export function DeliveryStatus({ pending }: { pending: number }) {
                   router.refresh();
                 } catch {
                   setResult({
-                    error: 'Nie udało się sprawdzić wysyłki. Spróbuj ponownie.',
+                    error: t.deliveryFailed,
                   });
                 }
               })
             }
           >
-            {busy ? 'Wysyłanie…' : 'Ponów wysyłkę'}
+            {busy ? t.sending : t.retryDelivery}
           </Button>
         )}
       </div>

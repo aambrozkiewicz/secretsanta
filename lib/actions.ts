@@ -1,4 +1,6 @@
 'use server';
+import { getLocale, getTranslations } from './i18n/server';
+import { dictionaries, format, storedLocale } from './i18n';
 import { cookies } from 'next/headers';
 import { revalidatePath } from 'next/cache';
 import { after } from 'next/server';
@@ -46,22 +48,24 @@ export async function createExchange(
   input: unknown,
   password: string,
 ): Promise<ActionResult> {
+  const locale = await getLocale();
+  const t = await getTranslations();
   if (!validPassword(typeof password === 'string' ? password : ''))
     return {
-      error: 'Nieprawidłowe hasło organizatora.',
+      error: t.wrongPassword,
     };
   const parsed = peopleSchema.safeParse(input);
   if (!parsed.success)
     return {
-      error: 'Podaj od 2 do 50 osób z poprawnymi imionami i adresami e-mail.',
+      error: t.invalidPeople,
     };
   if (new Set(parsed.data.map((p) => p.email)).size !== parsed.data.length)
-    return { error: 'Każda osoba musi mieć inny adres e-mail.' };
-  if (await getExchange())
-    return { error: 'Losowanie zostało już wykonane. Odśwież stronę.' };
+    return { error: t.uniqueEmails };
+  if (await getExchange()) return { error: t.alreadyDrawn };
   const adminToken = newToken();
   const people = parsed.data.map((p) => ({
     ...p,
+    locale,
     id: newToken(),
     token: newToken(),
   }));
@@ -70,8 +74,9 @@ export async function createExchange(
   const invitations = people.map((p) => ({
     key: `invite:${p.id}`,
     to: p.email,
-    subject: 'Twój świąteczny sekret czeka na odkrycie',
-    text: `Cześć, ${p.name}!\n\nLosowanie Secret Santa jest gotowe. Odkryj, komu robisz prezent i napisz swój list do Mikołaja:\n\n${participantUrl(p.token)}\n\nZachowaj ten link dla siebie — zapewnia dostęp do Twojego losowania.\n\nSecret Santa`,
+    locale,
+    subject: t.inviteSubject,
+    text: format(t.inviteText, { name: p.name, url: participantUrl(p.token) }),
   }));
   const exchange = await db.$transaction(async (tx) => {
     const event = await tx.exchange.create({
@@ -96,16 +101,17 @@ export async function createExchange(
     maxAge: 60 * 60 * 24 * 365,
   });
   after(() => deliverMail(exchange.id));
-  revalidatePath('/');
+  revalidatePath(`/${await getLocale()}/`);
   return {
-    success: 'Losowanie gotowe. Wiadomości zostały przekazane do wysyłki.',
+    success: t.drawSuccess,
   };
 }
 export async function retryMail(): Promise<ActionResult> {
+  const t = await getTranslations();
   const exchange = await getExchange();
-  if (!exchange) return { error: 'Brak dostępu do losowania.' };
+  if (!exchange) return { error: t.noAccess };
   await deliverMail(exchange.id);
-  revalidatePath('/');
+  revalidatePath(`/${await getLocale()}/`);
   const pending = await db.mail.count({
     where: {
       exchangeId: exchange.id,
@@ -115,27 +121,29 @@ export async function retryMail(): Promise<ActionResult> {
   });
   return pending
     ? {
-        error:
-          'Część wiadomości nadal czeka na wysyłkę. Sprawdź konfigurację SMTP i spróbuj ponownie.',
+        error: t.deliveryPending,
       }
-    : { success: 'Wszystkie wiadomości zostały wysłane.' };
+    : { success: t.allMailSent };
 }
 export async function saveWishes(
   token: string,
   input: string,
 ): Promise<ActionResult> {
-  if (!/^[a-f0-9]{64}$/.test(token)) return { error: 'Nieprawidłowy link.' };
+  const locale = await getLocale();
+  const t = await getTranslations();
+  if (!/^[a-f0-9]{64}$/.test(token)) return { error: t.invalidLink };
   const parsed = z.string().trim().min(1).max(5000).safeParse(input);
-  if (!parsed.success)
-    return { error: 'Napisz list o długości od 1 do 5000 znaków.' };
+  if (!parsed.success) return { error: t.invalidWishes };
   const person = await db.person.findUnique({
     where: { token },
     include: { santa: true },
   });
-  if (!person?.santa) return { error: 'Nie znaleziono losowania.' };
-  if (person.wishes === parsed.data)
-    return { success: 'Twój list jest już zapisany.' };
+  if (!person?.santa) return { error: t.drawNotFound };
+  await db.person.update({ where: { id: person.id }, data: { locale } });
+  if (person.wishes === parsed.data) return { success: t.alreadySaved };
   const url = participantUrl(person.santa.token);
+  const mailLocale = storedLocale(person.santa.locale);
+  const mailText = dictionaries[mailLocale];
   try {
     await db.$transaction(async (tx) => {
       // Optimistic revision prevents duplicate notifications from concurrent saves.
@@ -149,26 +157,39 @@ export async function saveWishes(
           exchangeId: person.exchangeId,
           key: `wishes:${person.id}:${person.revision + 1}`,
           to: person.santa!.email,
-          subject: `${person.name} ${person.revision ? 'aktualizuje' : 'przesyła'} list do Mikołaja`,
-          text: `Cześć, ${person.santa!.name}!\n\n${person.name} ${person.revision ? 'aktualizuje swoją listę życzeń' : 'uzupełnia swoją listę życzeń'}. Przeczytaj list i znajdź inspirację na prezent:\n\n${url}\n\nTen link jest prywatny.\n\nSecret Santa`,
+          locale: mailLocale,
+          subject: format(
+            person.revision
+              ? mailText.wishesUpdatedSubject
+              : mailText.wishesSubject,
+            { name: person.name },
+          ),
+          text: format(
+            person.revision ? mailText.wishesUpdatedText : mailText.wishesText,
+            { santa: person.santa!.name, name: person.name, url },
+          ),
         },
       });
     });
   } catch {
     return {
-      error: 'Nie udało się zapisać listu. Odśwież stronę i spróbuj ponownie.',
+      error: t.saveConflict,
     };
   }
   after(() => deliverMail(person.exchangeId));
-  revalidatePath(`/s/${token}`);
+  revalidatePath(`/${locale}/s/${token}/`);
   return {
-    success:
-      'List zapisany. Powiadomienie dla Twojego Mikołaja czeka na wysyłkę.',
+    success: t.saveSuccess,
   };
 }
 
 export async function markLinkOpened(token: string): Promise<void> {
   if (!/^[a-f0-9]{64}$/.test(token)) return;
+  const locale = await getLocale();
+  await db.person.updateMany({
+    where: { token, recipientId: { not: null } },
+    data: { locale },
+  });
   await db.person.updateMany({
     where: { token, openedAt: null, recipientId: { not: null } },
     data: { openedAt: new Date() },

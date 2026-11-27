@@ -39,3 +39,21 @@ test('user content and subjects are escaped and non-web links never become actio
     ),
   );
 });
+
+test('English queued mail uses English headings, actions and document language', () => {
+  for (const [key, label] of [
+    ['invite:person', 'Discover your draw'],
+    ['wishes:person:2', 'Read the wish list'],
+  ]) {
+    const html = renderMailHtml({
+      key,
+      locale: 'en',
+      subject: 'Your Christmas secret',
+      text: 'Hi, Alex!\n\nhttps://example.com/s/secret\n\nSecret Santa',
+    });
+    assert.ok(html.includes('lang="en"'));
+    assert.ok(html.includes(label));
+    assert.ok(html.includes('If the button doesn’t work, open this link:'));
+    assert.ok(!html.includes('Odkryj'));
+  }
+});

@@ -3,6 +3,7 @@ export default defineConfig({
   testDir: './tests/e2e',
   workers: 1,
   use: {
+    locale: 'pl-PL',
     baseURL: 'http://localhost:3100',
     trace: 'retain-on-failure',
     launchOptions: {

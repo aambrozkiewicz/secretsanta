@@ -16,6 +16,12 @@ npm run dev
 
 Otwórz http://localhost:3000. Dodaj od 2 do 50 uczestników, potwierdź listę i rozpocznij losowanie. W lokalnym trybie developerskim hasło organizatora jest opcjonalne.
 
+## Język
+
+Interfejs, metadane i komunikaty automatycznie dopasowują język polski lub angielski do nagłówka `Accept-Language` przeglądarki, uwzględniając kolejność preferencji oraz warianty takie jak `pl-PL` i `en-US`. Jeśli żaden preferowany język nie jest obsługiwany, wybierany jest angielski; brak nagłówka oznacza polski. Adresy `/pl/` i `/en/` wymuszają język niezależnie od ustawień przeglądarki. Prefiks obowiązuje także prywatne strony, np. `/en/s/[token]/`. Adresy stron kończą się `/`; wejście bez niego przekierowuje do wariantu z ukośnikiem. Wejście na `/` lub dotychczasowy link `/s/[token]` przekierowuje według preferencji przeglądarki, zachowując token i parametry adresu. Przełącznik PL / EN w nagłówku zachowuje bieżącą stronę. Linki wysyłane mailem pozostają bez prefiksu, aby każdy uczestnik mógł otworzyć je w swoim języku.
+
+Zaproszenia są wysyłane w języku strony organizatora. Po otwarciu prywatnego linku aplikacja zapamiętuje język strony uczestnika do kolejnych powiadomień o listach. Każda wiadomość w kolejce ma zapisany język, więc ponowienie wysyłki go nie zmienia. Istniejące wiadomości i uczestnicy zachowują domyślnie polski. Wdrożenie wymaga standardowego `npm run db:deploy` (kontener wykonuje migracje automatycznie).
+
 ## Konfiguracja poczty
 
 W `.env` ustaw `APP_URL` (publiczny adres aplikacji), `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD` i `MAIL_FROM`. Port 465 zwykle wymaga `SMTP_SECURE=true`; port 587 używa STARTTLS (`false`). Serwer SMTP może działać bez uwierzytelnienia lokalnie. W produkcji ustaw `APP_URL=https://twoja-domena.pl`. Opcjonalne `ORGANIZER_PASSWORD` zabezpiecza tworzenie losowań hasłem. Jeśli zmienna jest nieustawiona lub pusta, tworzenie list i losowań nie wymaga hasła, również w produkcji. Dane SMTP pozostają wyłącznie na serwerze.

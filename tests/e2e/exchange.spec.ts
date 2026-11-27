@@ -43,7 +43,11 @@ test('draw, invitations, private access, wishes and notification work together',
   browser,
 }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: /Od Ciebie/ })).toBeVisible();
+  await expect(
+    page
+      .getByRole('region', { name: 'Świąteczne losowanie Secret Santa' })
+      .getByRole('heading', { level: 1 }),
+  ).toBeVisible();
   await expect(
     page.getByRole('button', { name: 'Przejdź do losowania' }),
   ).toBeDisabled();
@@ -100,7 +104,7 @@ test('draw, invitations, private access, wishes and notification work together',
   await expect(
     page.getByRole('heading', { name: 'Sekrety są już rozdane.' }),
   ).toBeVisible();
-  const privateContext = await browser.newContext();
+  const privateContext = await browser.newContext({ locale: 'pl-PL' });
   await expect(
     page.getByText('Link jeszcze nieotwarty', { exact: true }),
   ).toHaveCount(3);
@@ -201,4 +205,158 @@ test('draw, invitations, private access, wishes and notification work together',
     santa.getByRole('heading', { name: 'Ten sekret jest poza zasięgiem.' }),
   ).toBeVisible();
   await privateContext.close();
+});
+
+test('English URL overrides the browser for the draw, actions, private pages and queued emails', async ({
+  browser,
+}) => {
+  messages.length = 0;
+  rejectFirst = true;
+  const english = await browser.newContext({ locale: 'pl-PL' });
+  const page = await english.newPage();
+  await page.goto('/en/');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page).toHaveTitle('Secret Santa — little secrets, lots of joy');
+  await expect(
+    page.getByRole('heading', { name: /The Christmas/ }),
+  ).toBeVisible();
+  for (const name of ['Alex', 'Sam']) {
+    await page.getByRole('textbox', { name: 'Name', exact: true }).fill(name);
+    await page
+      .getByRole('textbox', { name: 'Email address' })
+      .fill(`${name.toLowerCase()}@example.com`);
+    await page.getByRole('button', { name: 'Add', exact: true }).click();
+  }
+  await page
+    .getByRole('textbox', { name: 'Name', exact: true })
+    .fill('Duplicate');
+  await page
+    .getByRole('textbox', { name: 'Email address' })
+    .fill('ALEX@example.com');
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  await expect(page.locator('p[role="alert"]')).toHaveText(
+    'This email address is already on the list.',
+  );
+  await page.getByRole('button', { name: 'Continue to the draw' }).click();
+  await expect(page.getByText(/We’ll draw names for 2 people/)).toBeVisible();
+  await page.getByLabel('Organizer password').fill('wrong');
+  await page.getByRole('checkbox').check();
+  await page.getByRole('button', { name: 'Draw names and send links' }).click();
+  await expect(page.locator('p[role="alert"]')).toHaveText(
+    'Incorrect organizer password.',
+  );
+  await page.getByLabel('Organizer password').fill('test-organizer');
+  await page.getByRole('button', { name: 'Draw names and send links' }).click();
+  await expect(
+    page.getByRole('heading', { name: 'The secrets have been shared.' }),
+  ).toBeVisible({ timeout: 30000 });
+  await page.getByRole('button', { name: 'Retry sending' }).click();
+  await expect.poll(() => messages.length).toBe(2);
+  for (const message of messages) {
+    expect(message.text).toContain('lang="en"');
+    expect(message.text).toContain('Discover your draw');
+    expect(message.text).toContain('Your Secret Santa draw is ready.');
+  }
+  const links = messages.map((message) => ({
+    to: message.to,
+    url: message.text.match(/http:\/\/localhost:3100\/s\/[a-f0-9]{64}/)![0],
+  }));
+  const alex = await english.newPage();
+  await alex.goto(
+    links
+      .find((link) => link.to === 'alex@example.com')!
+      .url.replace('/s/', '/en/s/'),
+  );
+  await expect(alex.getByRole('heading', { name: 'Hi, Alex.' })).toBeVisible();
+  await alex
+    .getByRole('button', { name: 'Reveal who you’re giving to' })
+    .click();
+  await expect(
+    alex.getByRole('heading', { name: 'You’re giving a gift to: Sam' }),
+  ).toBeVisible();
+  const polish = await browser.newContext({ locale: 'pl-PL' });
+  const sam = await polish.newPage();
+  await sam.goto(links.find((link) => link.to === 'sam@example.com')!.url);
+  await expect(sam.getByRole('heading', { name: 'Cześć, Sam.' })).toBeVisible();
+  // Saving a list also records the participant's language before notifying their Santa.
+  await sam.getByLabel('Twoja lista życzeń').fill('Herbata i książka');
+  await sam.getByRole('button', { name: 'Zapisz list' }).click();
+  await expect(sam.getByRole('status')).toContainText('List zapisany');
+  await expect.poll(() => messages.length).toBe(3);
+  expect(messages[2].to).toBe('alex@example.com');
+  expect(messages[2].text).toContain('lang="en"');
+  expect(messages[2].text).toContain('Read the wish list');
+  await alex.getByLabel('Your wish list').fill('A good book');
+  await alex.getByRole('button', { name: 'Save wish list' }).click();
+  await expect(alex.getByRole('status')).toContainText('Wish list saved.');
+  await expect.poll(() => messages.length).toBe(4);
+  expect(messages[3].to).toBe('sam@example.com');
+  expect(messages[3].text).toContain('lang="pl"');
+  await alex.getByRole('button', { name: 'Save wish list' }).click();
+  await expect(alex.getByRole('status')).toHaveText(
+    'Your wish list is already saved.',
+  );
+  await page.getByRole('button', { name: 'Refresh status' }).click();
+  await expect(page.getByText('Invitations sent: 2 of 2')).toBeVisible();
+  await alex.setViewportSize({ width: 375, height: 812 });
+  expect(
+    await alex.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true);
+  await page.setViewportSize({ width: 375, height: 812 });
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true);
+  await alex.goto('/en/s/' + '0'.repeat(64));
+  await expect(
+    alex.getByRole('heading', { name: 'This secret is out of reach.' }),
+  ).toBeVisible();
+  await alex.goto('/en/missing');
+  await expect(alex.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(
+    alex.getByRole('heading', { name: 'This secret is out of reach.' }),
+  ).toBeVisible();
+  await english.close();
+  await polish.close();
+});
+
+test('browser redirects, explicit URLs and language switcher preserve navigation', async ({
+  browser,
+}) => {
+  const context = await browser.newContext({ locale: 'en-US' });
+  const page = await context.newPage();
+  await page.goto('/');
+  await expect(page).toHaveURL(/\/en\/$/);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await page.goto('/pl');
+  await expect(page).toHaveURL(/\/pl\/$/);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'pl');
+  await page.getByRole('link', { name: 'English', exact: true }).click();
+  await expect(page).toHaveURL(/\/en\/$/);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(
+    page.getByRole('textbox', { name: 'Email address' }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: 'English', exact: true }),
+  ).toHaveAttribute('aria-current', 'page');
+  await page.goto('/s/' + '0'.repeat(64) + '?source=mail');
+  await expect(page).toHaveURL(
+    new RegExp('/en/s/' + '0'.repeat(64) + '/\\?source=mail$'),
+  );
+  await expect(
+    page.getByRole('heading', { name: 'This secret is out of reach.' }),
+  ).toBeVisible();
+  await page.getByRole('link', { name: 'Polski', exact: true }).click();
+  await expect(page).toHaveURL(new RegExp('/pl/s/' + '0'.repeat(64) + '/$'));
+  await expect(
+    page.getByRole('heading', { name: 'Ten sekret jest poza zasięgiem.' }),
+  ).toBeVisible();
+  await page.getByRole('link', { name: 'Strona główna' }).click();
+  await expect(page).toHaveURL(/\/pl\/$/);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'pl');
+  await context.close();
 });
