@@ -26,6 +26,10 @@ export default defineConfig({
       SMTP_PASSWORD: '',
       MAIL_FROM: 'Santa <santa@example.com>',
       ORGANIZER_PASSWORD: 'test-organizer',
+      // Never publish test participant data to a real ntfy server from .env.
+      NTFY_SERVER_URL: 'http://127.0.0.1:2527',
+      NTFY_TOPIC: 'santa-e2e',
+      NTFY_TOKEN: 'e2e-token',
     },
   },
 });

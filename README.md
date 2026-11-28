@@ -28,6 +28,39 @@ W `.env` ustaw `APP_URL` (publiczny adres aplikacji), `SMTP_HOST`, `SMTP_PORT`, 
 
 Wiadomości są wysyłane w tle po odpowiedzi serwera. Bez SMTP pozostają w bazie jako oczekujące; aplikacja nie udaje poprawnej dostawy. Na stronie organizatora przyciski „Odśwież status” i „Ponów wysyłkę” pozwalają sprawdzić i ponowić dostawę. Ponowienie nie zmienia losowania ani nie wysyła ponownie wiadomości oznaczonych jako wysłane. W razie awarii procesu między przyjęciem maila przez SMTP a zapisem statusu w bazie możliwa jest powtórna dostawa (at-least-once). SMTP potwierdza przyjęcie, a nie dostarczenie do skrzynki.
 
+## Powiadomienia ntfy na iPhone
+
+Po utworzeniu losowania aplikacja może wysłać administratorowi powiadomienie ntfy: ID, czas utworzenia w strefie Europe/Warsaw, liczbę uczestników, pełną listę imion i adresów e-mail, język losowania, adres aplikacji oraz liczbę zaproszeń dodanych do kolejki. Ten ostatni licznik nie oznacza dostarczenia maili. Wiadomość nie zawiera przydziałów, prywatnych linków ani tokenów uczestników. Kliknięcie otwiera stronę aplikacji; nie daje dostępu do sesji organizatora z innego urządzenia. Duże listy są dzielone na ponumerowane powiadomienia.
+
+W `.env` lub zmiennych runtime w Coolify ustaw i zrestartuj aplikację:
+
+```dotenv
+NTFY_SERVER_URL="https://ntfy.sh"
+NTFY_TOPIC="secretsanta-TUTAJ_DLUGI_LOSOWY_SEKRET"
+NTFY_TOKEN=""
+```
+
+Wygeneruj własną trudną do odgadnięcia nazwę, np. poleceniem `openssl rand -hex 16`, i dodaj ją po `secretsanta-`. Pusty `NTFY_TOPIC` wyłącza integrację. `NTFY_TOKEN` jest opcjonalnym tokenem dostępu konta ntfy uprawnionego do publikowania na chronionym temacie. Zmienne pozostają na serwerze. Ponieważ powiadomienia zawierają dane uczestników, najlepiej użyć tematu z kontrolą dostępu; na publicznym niezabezpieczonym temacie każdy, kto pozna nazwę, może czytać i publikować wiadomości. Sam token nie zabezpiecza publicznego tematu — dostęp trzeba ograniczyć w ntfy.
+
+1. Zainstaluj [ntfy z App Store](https://apps.apple.com/app/ntfy/id1625396347) i zezwól na powiadomienia.
+2. Dodaj subskrypcję: serwer `https://ntfy.sh`, temat identyczny jak `NTFY_TOPIC` (bez adresu serwera). Dla chronionego tematu dodaj w aplikacji konto z prawem odczytu.
+3. W ustawieniach iOS → Powiadomienia → ntfy włącz banery, dźwięki i ekran blokady. Jeśli używasz Trybu skupienia lub podsumowania powiadomień, dopuść ntfy do natychmiastowego powiadamiania. Podgląd treści może pokazywać imiona i e-maile na ekranie blokady.
+4. Utwórz losowanie, aby sprawdzić całą integrację, albo wyślij techniczny test z terminala po ustawieniu tych samych zmiennych w jego środowisku:
+
+   ```sh
+   curl --fail-with-body \
+     -H "Authorization: Bearer ${NTFY_TOKEN}" \
+     -H "Title: Secret Santa - test" \
+     -d "Powiadomienia dzialaja" \
+     "${NTFY_SERVER_URL}/${NTFY_TOPIC}"
+   ```
+
+   Dla tematu bez uwierzytelniania pomiń nagłówek `Authorization`. Sam wpis w `.env` nie eksportuje zmiennych do terminala.
+
+Przy własnym serwerze ntfy ustaw jego adres w `NTFY_SERVER_URL` i w iPhonie, a na **serwerze ntfy** dodatkowo `upstream-base-url: "https://ntfy.sh"`, aby zapewnić natychmiastowe powiadomienia iOS. Szczegóły: [dokumentacja iOS ntfy](https://docs.ntfy.sh/config/#ios-instant-notifications).
+
+Wysyłka działa niezależnie od SMTP, w tle po zapisie transakcji, z limitem 10 sekund. Błąd ntfy nie cofa losowania i zapisuje jedynie ogólny komunikat w logach. Jest to pojedyncza próba bez trwałej kolejki i automatycznych ponowień; restart procesu lub awaria ntfy może spowodować utratę powiadomienia. Ponowienie maili i zapis listu życzeń nie wysyłają alertu o nowym losowaniu.
+
 ## Jak działa
 
 - Fisher–Yates + przesunięcie listy o jedną pozycję, zgodnie z pierwotnym algorytmem. Każdy daje i otrzymuje jeden prezent, nikt nie losuje siebie. Wszyscy tworzą jeden cykl.

@@ -8,7 +8,8 @@ import { z } from 'zod';
 import { db } from './db';
 import { generateSecretSantas } from './draw';
 import { hashToken, newToken, validPassword } from './tokens';
-import { deliverMail, participantUrl } from './mail';
+import { appUrl, deliverMail, participantUrl } from './mail';
+import { notifyExchangeCreated } from './ntfy';
 
 const peopleSchema = z
   .array(
@@ -101,6 +102,15 @@ export async function createExchange(
     maxAge: 60 * 60 * 24 * 365,
   });
   after(() => deliverMail(exchange.id));
+  after(() =>
+    notifyExchangeCreated({
+      id: exchange.id,
+      createdAt: exchange.createdAt,
+      locale,
+      appUrl: appUrl(),
+      people,
+    }),
+  );
   revalidatePath(`/${await getLocale()}/`);
   return {
     success: t.drawSuccess,

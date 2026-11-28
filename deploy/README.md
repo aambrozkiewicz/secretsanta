@@ -19,6 +19,8 @@ Port 3000 jest dostępny na localhost VPS; przed nim ustaw proxy z HTTPS. Aktual
 
 Wybierz build pack Dockerfile, ścieżkę `/Dockerfile` i port aplikacji `3000`. Dodaj domenę HTTPS i zmienne runtime: `APP_URL`, SMTP, `MAIL_FROM` i opcjonalne `ORGANIZER_PASSWORD`. Ustaw `DATABASE_URL=file:/data/santa.db`.
 
+Opcjonalne alerty o nowych losowaniach: dodaj runtime `NTFY_SERVER_URL=https://ntfy.sh`, `NTFY_TOPIC` (własny losowy temat) i opcjonalny `NTFY_TOKEN` dla chronionego tematu. Po zmianie zrestartuj aplikację. Konfiguracja iPhone i opis danych w powiadomieniu: [README — ntfy](../README.md#powiadomienia-ntfy-na-iphone).
+
 W Persistent Storage dodaj **Volume Mount**, z docelowym katalogiem `/data`. Montuj katalog, nie pojedynczy plik bazy. Przy bind mouncie katalog na hoście musi być zapisywalny przez UID/GID 1000; nowy nazwany wolumen Dockera dziedziczy uprawnienia katalogu z obrazu.
 
 Uruchamiaj jedną replikę i wyłącz rolling updates (nakładanie starego i nowego kontenera). Migracje są w poleceniu startowym; nie ustawiaj dodatkowego polecenia migracji ani startu w Coolify. Krótka przerwa przy wdrożeniu pozwala uniknąć obsługi ruchu przez stary kod podczas migracji.

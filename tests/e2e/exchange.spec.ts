@@ -1,6 +1,20 @@
 import { test, expect } from '@playwright/test';
 import { SMTPServer } from 'smtp-server';
+import { createServer } from 'node:http';
 const messages: { to: string; text: string }[] = [];
+const alerts: { title: string; message: string }[] = [];
+let failFirstAlert = true;
+const ntfy = createServer((request, response) => {
+  let body = '';
+  request.on('data', (chunk) => (body += chunk.toString()));
+  request.on('end', () => {
+    alerts.push(JSON.parse(body));
+    // An unavailable ntfy server must not prevent the draw or email delivery.
+    response.writeHead(failFirstAlert ? 503 : 200);
+    failFirstAlert = false;
+    response.end('{}');
+  });
+});
 let rejectFirst = true;
 const smtp = new SMTPServer({
   authOptional: true,
@@ -33,9 +47,13 @@ const smtp = new SMTPServer({
 });
 test.beforeAll(async () => {
   await new Promise<void>((resolve) => smtp.listen(2526, '127.0.0.1', resolve));
+  await new Promise<void>((resolve) => ntfy.listen(2527, '127.0.0.1', resolve));
 });
 test.afterAll(async () => {
   await new Promise<void>((resolve) => smtp.close(resolve));
+  await new Promise<void>((resolve, reject) =>
+    ntfy.close((error) => (error ? reject(error) : resolve())),
+  );
 });
 
 test('draw, invitations, private access, wishes and notification work together', async ({
@@ -75,11 +93,19 @@ test('draw, invitations, private access, wishes and notification work together',
   await expect(page.locator('p[role="alert"]')).toContainText(
     'Nieprawidłowe hasło',
   );
+  expect(alerts).toHaveLength(0);
   await page.getByLabel('Hasło organizatora').fill('test-organizer');
   await page.getByRole('button', { name: 'Losuj i wyślij linki' }).click();
   await expect(
     page.getByRole('heading', { name: 'Sekrety są już rozdane.' }),
   ).toBeVisible({ timeout: 30000 });
+  await expect.poll(() => alerts.length).toBe(1);
+  expect(alerts[0].message).toContain('Liczba osób: 3');
+  for (const name of ['Ania', 'Kuba', 'Marta'])
+    expect(alerts[0].message).toContain(
+      `${name} <${name.toLowerCase()}@example.com>`,
+    );
+  expect(alerts[0].message).not.toContain('/s/');
   await expect(
     page.getByRole('button', { name: 'Ponów wysyłkę' }),
   ).toBeVisible();
@@ -214,12 +240,15 @@ test('draw, invitations, private access, wishes and notification work together',
     santa.getByRole('heading', { name: 'Ten sekret jest poza zasięgiem.' }),
   ).toBeVisible();
   await privateContext.close();
+  // Retrying invitations, refreshing and saving wishes never create draw alerts.
+  expect(alerts).toHaveLength(1);
 });
 
 test('English URL overrides the browser for the draw, actions, private pages and queued emails', async ({
   browser,
 }) => {
   messages.length = 0;
+  alerts.length = 0;
   rejectFirst = true;
   const english = await browser.newContext({ locale: 'pl-PL' });
   const page = await english.newPage();
@@ -259,6 +288,8 @@ test('English URL overrides the browser for the draw, actions, private pages and
   await expect(
     page.getByRole('heading', { name: 'The secrets have been shared.' }),
   ).toBeVisible({ timeout: 30000 });
+  await expect.poll(() => alerts.length).toBe(1);
+  expect(alerts[0].message).toContain('Język losowania: EN');
   await page.getByRole('button', { name: 'Retry sending' }).click();
   await expect.poll(() => messages.length).toBe(2);
   for (const message of messages) {
