@@ -71,6 +71,39 @@ Wysyłka działa niezależnie od SMTP, w tle po zapisie transakcji, z limitem 10
 - Sesja organizatora jest przechowywana w ciasteczku HttpOnly na rok. Przeglądarka pokazuje jedno zakończone losowanie; nie ma panelu wielu wydarzeń, resetowania, kont ani odzyskiwania sesji. Inne urządzenie/profil przeglądarki może stworzyć osobne wydarzenie. Utrata ciasteczka oznacza utratę dostępu do panelu, ale linki uczestników pozostają aktywne.
 - Prywatne strony nie są indeksowane, nie ładują zewnętrznych fontów ani analityki i nie przekazują adresu strony jako referrera.
 
+## Analityka Pulse
+
+Strona główna (`/pl/`, `/en/`) oraz panel organizatora pod tymi samymi adresami ładują `https://pulse.ambrozkiewicz.com/tracker.js` z kluczem `data-site="secretsanta"`. Skrypt ładuje się po hydratacji przez `next/script`, jeden raz na dokument, i automatycznie rejestruje `page_view`, także po zmianie języka. W Pulse strona o kluczu `secretsanta` musi mieć dodany produkcyjny origin aplikacji (protokół, domena i ewentualny port). Nie trzeba dodawać zmiennych środowiskowych.
+
+Tracker respektuje DNT i Global Privacy Control. Używa localStorage do identyfikacji odwiedzającego i sesji. Strony uczestników i błędne linki nie montują trackera: obecna wersja Pulse wysyła pełny `location.pathname`, który na prywatnej stronie zawiera token dostępu. Powrót do strony głównej przez logo lub przycisk rozpoczyna nowy dokument, aby cofnięcie w przeglądarce nie uruchomiło trackera na prywatnej ścieżce. Nie przenoś komponentu `PulseAnalytics` do wspólnego layoutu. Tracker nie udostępnia wyłączenia ani usuwania listenerów po nawigacji; ewentualne przyszłe linki ze strony głównej do prywatnych stron muszą wykonywać pełne przeładowanie dokumentu.
+
+### Wdrożone zdarzenia
+
+Poza automatycznym `page_view` aplikacja wysyła:
+
+- `participant_added` — po poprawnym dodaniu osoby do lokalnej listy, z `participant_count` po dodaniu. Nie jest wysyłane dla błędnych danych ani powtórzonego adresu e-mail.
+- `draw_submitted` — po kliknięciu „Losuj i wyślij linki” i przejściu walidacji formularza, przed wywołaniem backendu, z `participant_count`. Obejmuje także próby zakończone błędem i ponowienia; nie oznacza utworzenia losowania ani wysłania maili.
+
+Zdarzenia korzystają z `window.analytics.track`; brak lub błąd trackera nie przerywa działania formularza. Jeśli tracker jest zablokowany lub jeszcze się nie załadował, zdarzenie nie zostanie wysłane.
+
+### Proponowane dodatkowe zdarzenia
+
+Poniższe zdarzenia są propozycją do dalszego wdrożenia; każde powodzenie powinno być rejestrowane po potwierdzeniu przez backend, a błędy przez stałe kategorie, bez treści komunikatów.
+
+| Zdarzenie                     | Moment rejestracji                                              | Parametry                                |
+| ----------------------------- | --------------------------------------------------------------- | ---------------------------------------- |
+| `organize_clicked`            | Kliknięcie głównego CTA prowadzącego do formularza              | `locale`, `location: hero`               |
+| `draw_started`                | Pierwsze dodanie uczestnika w danym formularzu                  | `locale`                                 |
+| `draw_confirmation_opened`    | Przejście do potwierdzenia listy                                | `participant_count`                      |
+| `draw_completed`              | Backend potwierdził zapis losowania i kolejki zaproszeń         | `participant_count`, `locale`            |
+| `draw_failed`                 | Nieudana próba utworzenia losowania                             | `reason: validation/auth/network/server` |
+| `invitations_retry_requested` | Przyjęcie prośby o ponowienie wysyłki; nie oznacza dostarczenia | `pending_count`                          |
+| `recipient_revealed`          | Potwierdzone pierwsze odkrycie odbiorcy                         | `locale`                                 |
+| `wishes_saved`                | Potwierdzony zapis zmienionego listu                            | `mode: first/update`                     |
+| `gift_print_opened`           | Wywołanie okna drukowania; nie oznacza zakończenia druku        | `design: card/label/staple`              |
+
+Rekomendowana konwersja w Pulse: `draw_completed`. Kroki organizatora: `page_view` → `organize_clicked` → `draw_started` → `draw_confirmation_opened` → `draw_completed`. Pulse pokazuje liczbę odwiedzających dla poszczególnych kroków; nie wymusza ich kolejności. Zdarzenia uczestnika wymagają najpierw rozszerzenia trackera Pulse o bezpieczne zastąpienie ścieżki np. `/pl/s/[token]/`, również dla automatycznych odsłon i kolejnych nawigacji. Do analityki nie przekazujemy tokenów, imion, adresów e-mail, treści listów, życzeń na kartkach ani identyfikatorów losowań.
+
 ## Wdrożenie przez Coolify / Docker
 
 Instrukcja konfiguracji Coolify, Docker Compose i trwałego wolumenu SQLite: [deploy/README.md](deploy/README.md).

@@ -5,6 +5,7 @@ import { Button } from '@/components/button';
 import { useState, useTransition } from 'react';
 import { ArrowUpRight, Plus, X } from 'lucide-react';
 import { createExchange, type ActionResult } from '@/lib/actions';
+import { trackEvent } from '@/lib/analytics';
 import { Feedback, input, sheet } from './ui';
 type Person = { name: string; email: string };
 export function Organizer({ passwordRequired }: { passwordRequired: boolean }) {
@@ -28,6 +29,7 @@ export function Organizer({ passwordRequired }: { passwordRequired: boolean }) {
       return;
     }
     setPeople([...people, { name, email }]);
+    trackEvent('participant_added', { participant_count: people.length + 1 });
     setResult({});
     setConfirming(false);
     form.reset();
@@ -35,6 +37,7 @@ export function Organizer({ passwordRequired }: { passwordRequired: boolean }) {
   }
   function draw(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    trackEvent('draw_submitted', { participant_count: people.length });
     const data = new FormData(e.currentTarget);
     startTransition(async () => {
       try {

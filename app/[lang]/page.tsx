@@ -4,6 +4,7 @@ import { Button } from '@/components/button';
 import { getExchange } from '@/lib/actions';
 import { Organizer } from '@/components/organizer';
 import { DeliveryStatus } from '@/components/delivery-status';
+import { PulseAnalytics } from '@/components/pulse-analytics';
 import { Eyebrow, sheet } from '@/components/ui';
 import {
   Mail,
@@ -23,6 +24,7 @@ export default async function Home() {
     const sent = exchange.mail.filter((m) => m.sentAt).length;
     return (
       <div className="mx-auto max-w-3xl py-6">
+        <PulseAnalytics />
         <div className="mb-8 flex items-center justify-between gap-4 sm:gap-6">
           <div className="min-w-0 flex-1">
             <Eyebrow>{t.exchangeEyebrow}</Eyebrow>
@@ -106,6 +108,7 @@ export default async function Home() {
   }
   return (
     <>
+      <PulseAnalytics />
       <section
         aria-label={t.heroLabel}
         className="landing-page flex min-h-[calc(100dvh-4.125rem)] flex-col justify-center"

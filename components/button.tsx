@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import type { ComponentProps } from 'react';
 
 type SharedProps = { iconOnly?: boolean };
@@ -17,7 +16,8 @@ export function Button({
   const classes = `inline-flex shrink-0 items-center justify-center gap-4 rounded-full bg-ink text-sm font-medium text-white transition-colors hover:bg-burgundy disabled:cursor-not-allowed disabled:opacity-50 ${iconOnly ? 'size-11 p-0' : 'px-6 py-3.5'} ${className}`;
   if (props.href !== undefined) {
     return (
-      <Link
+      // Home links must start a fresh document, keeping Pulse out of private history entries.
+      <a
         {...(props as ComponentProps<'a'> & { href: string })}
         className={classes}
       />

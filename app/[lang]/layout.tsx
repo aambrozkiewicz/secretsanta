@@ -3,7 +3,6 @@ import { notFound } from 'next/navigation';
 import { isLocale } from '@/lib/i18n';
 import { LocaleProvider } from '@/components/locale-provider';
 import { getTranslations } from '@/lib/i18n/server';
-import Link from 'next/link';
 import { LanguageSwitcher } from '@/components/language-switcher';
 import '@fontsource/noto-sans/latin-ext-400.css';
 import '@fontsource/noto-sans/latin-ext-500.css';
@@ -35,13 +34,13 @@ export default async function RootLayout({
         <LocaleProvider locale={locale}>
           <div className="app-shell mx-auto flex min-h-screen max-w-6xl flex-col">
             <header className="mx-auto mt-3 flex w-[calc(100%-2.5rem)] flex-wrap items-center justify-between gap-3 py-3 sm:w-[calc(100%-5rem)]">
-              <Link
+              <a
                 href={`/${locale}/`}
                 className="flex items-center gap-2.5 text-lg font-semibold tracking-tight"
               >
                 <Image src="/gift.svg" width={30} height={30} alt="" />
                 Secret Santa
-              </Link>
+              </a>
               <div className="flex flex-wrap items-center gap-4">
                 <span className="hidden text-xs text-muted sm:inline">
                   {t.tagline}

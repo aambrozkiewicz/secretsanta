@@ -48,6 +48,63 @@ test.afterAll(async () => {
   await db.$disconnect();
 });
 
+test('Pulse loads once on the home page and never on private or invalid pages', async ({
+  page,
+}) => {
+  const trackerRequests: string[] = [];
+  await page.route('https://pulse.ambrozkiewicz.com/**', async (route) => {
+    trackerRequests.push(route.request().url());
+    await route.fulfill({
+      contentType: 'application/javascript',
+      body: `document.body.dataset.pulseSite = document.currentScript.dataset.site;`,
+    });
+  });
+
+  await page.goto(`/pl/s/${token}/`);
+  await expect(page.getByRole('button', { name: pl.reveal })).toBeVisible();
+  await page.getByRole('link', { name: 'English', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Hi, Ania.' })).toBeVisible();
+  await page.getByRole('link', { name: 'Secret Santa', exact: true }).click();
+  await expect(page.locator('body')).toHaveAttribute(
+    'data-pulse-site',
+    'secretsanta',
+  );
+  await page.goBack();
+  await expect(page.getByRole('heading', { name: 'Hi, Ania.' })).toBeVisible();
+  await expect(page.locator('#pulse-analytics')).toHaveCount(0);
+  await expect(page.locator('body')).not.toHaveAttribute('data-pulse-site');
+  expect(trackerRequests).toHaveLength(1);
+  await page.goto('/en/s/' + '0'.repeat(64) + '/');
+  await expect(
+    page.getByRole('heading', { name: 'This secret is out of reach.' }),
+  ).toBeVisible();
+  expect(trackerRequests).toHaveLength(1);
+  await expect(page.locator('#pulse-analytics')).toHaveCount(0);
+
+  await page.getByRole('link', { name: 'Home', exact: true }).click();
+  await expect(page.locator('body')).toHaveAttribute(
+    'data-pulse-site',
+    'secretsanta',
+  );
+  await page.getByRole('link', { name: 'Polski', exact: true }).click();
+  await expect(page).toHaveURL(/\/pl\/$/);
+  await expect(
+    page.getByRole('textbox', { name: 'Imię', exact: true }),
+  ).toBeVisible();
+  await expect(page.locator('#pulse-analytics')).toHaveCount(1);
+  expect(trackerRequests).toEqual([
+    'https://pulse.ambrozkiewicz.com/tracker.js',
+    'https://pulse.ambrozkiewicz.com/tracker.js',
+  ]);
+
+  // A participant opening an invitation gets a fresh, untracked document.
+  await page.goto(`/pl/s/${token}/`);
+  await expect(page.getByRole('button', { name: pl.reveal })).toBeVisible();
+  await expect(page.locator('#pulse-analytics')).toHaveCount(0);
+  await expect(page.locator('body')).not.toHaveAttribute('data-pulse-site');
+  expect(trackerRequests).toHaveLength(2);
+});
+
 test('only clicking reveal persists the result across reloads, browsers and languages', async ({
   page,
   browser,
