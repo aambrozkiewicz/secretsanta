@@ -1,8 +1,7 @@
 import { format } from '@/lib/i18n';
-import { getTranslations } from '@/lib/i18n/server';
+import { getLocale, getTranslations } from '@/lib/i18n/server';
 import { Button } from '@/components/button';
 import { getExchange } from '@/lib/actions';
-import { Organizer } from '@/components/organizer';
 import { DeliveryStatus } from '@/components/delivery-status';
 import { PulseAnalytics } from '@/components/pulse-analytics';
 import { Eyebrow, sheet } from '@/components/ui';
@@ -19,11 +18,12 @@ import Image from 'next/image';
 export const dynamic = 'force-dynamic';
 export default async function Home() {
   const t = await getTranslations();
+  const locale = await getLocale();
   const exchange = await getExchange();
   if (exchange) {
     const sent = exchange.mail.filter((m) => m.sentAt).length;
     return (
-      <div className="mx-auto max-w-3xl py-6">
+      <div className="exchange-page py-6">
         <PulseAnalytics />
         <div className="mb-8 flex items-center justify-between gap-4 sm:gap-6">
           <div className="min-w-0 flex-1">
@@ -125,7 +125,7 @@ export default async function Home() {
             <p className="mt-4 max-w-md text-sm leading-7 text-muted sm:text-base">
               {t.heroIntro}
             </p>
-            <Button href="#wasza-lista" className="mt-5">
+            <Button href={`/${locale}/create/`} className="mt-5">
               {t.organize}{' '}
               <ArrowUpRight className="size-4" aria-hidden="true" />
             </Button>
@@ -189,34 +189,6 @@ export default async function Home() {
               <span className="mr-2">✉</span> {t.inboxSecret}
             </div>
           </div>
-        </div>
-      </section>
-      <section
-        id="wasza-lista"
-        aria-labelledby="draw-heading"
-        className="rounded-[2rem] bg-[#f0f0f0] px-4 py-9 sm:px-8 sm:py-12 lg:px-12"
-      >
-        <div className="mx-auto w-full max-w-3xl">
-          <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <Eyebrow>{t.listEyebrow}</Eyebrow>
-              <h2
-                id="draw-heading"
-                className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl"
-              >
-                {t.whoSanta}
-              </h2>
-            </div>
-            <span className="text-xs text-muted">{t.minimumPeople}</span>
-          </div>
-          <Organizer
-            passwordRequired={Boolean(process.env.ORGANIZER_PASSWORD)}
-          />
-          <p className="mt-6 text-center text-xs leading-6 text-muted">
-            {t.lessGuessing}
-            <br />
-            {t.everyoneLetter}
-          </p>
         </div>
       </section>
     </>

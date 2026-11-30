@@ -15,7 +15,7 @@ export default async function ParticipantPage({
   });
   if (!person?.recipient) notFound();
   return (
-    <div className="participant-page mx-auto max-w-3xl">
+    <div className="participant-page">
       <Participant
         token={token}
         name={person.name}

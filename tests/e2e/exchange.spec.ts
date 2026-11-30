@@ -66,6 +66,24 @@ test('draw, invitations, private access, wishes and notification work together',
       .getByRole('region', { name: 'Świąteczne losowanie Secret Santa' })
       .getByRole('heading', { level: 1 }),
   ).toBeVisible();
+  await page.getByRole('link', { name: 'Zorganizuj losowanie' }).click();
+  await expect(page).toHaveURL('/pl/create/');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.screenshot({
+    path: 'test-results/create-desktop.png',
+    fullPage: true,
+  });
+  await page.setViewportSize({ width: 375, height: 812 });
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true);
+  await page.screenshot({
+    path: 'test-results/create-mobile.png',
+    fullPage: true,
+  });
+  await page.setViewportSize({ width: 1280, height: 900 });
   await expect(
     page.getByRole('button', { name: 'Przejdź do losowania' }),
   ).toBeDisabled();
@@ -99,6 +117,9 @@ test('draw, invitations, private access, wishes and notification work together',
   await expect(
     page.getByRole('heading', { name: 'Sekrety są już rozdane.' }),
   ).toBeVisible({ timeout: 30000 });
+  await expect(page).toHaveURL('/pl/');
+  await page.goto('/pl/create/');
+  await expect(page).toHaveURL('/pl/');
   await expect.poll(() => alerts.length).toBe(1);
   expect(alerts[0].message).toContain('Liczba osób: 3');
   for (const name of ['Ania', 'Kuba', 'Marta'])
@@ -258,6 +279,8 @@ test('English URL overrides the browser for the draw, actions, private pages and
   await expect(
     page.getByRole('heading', { name: /The Christmas/ }),
   ).toBeVisible();
+  await page.getByRole('link', { name: 'Organize a draw' }).click();
+  await expect(page).toHaveURL('/en/create/');
   for (const name of ['Alex', 'Sam']) {
     await page.getByRole('textbox', { name: 'Name', exact: true }).fill(name);
     await page
@@ -379,6 +402,12 @@ test('browser redirects, explicit URLs and language switcher preserve navigation
   await page.getByRole('link', { name: 'English', exact: true }).click();
   await expect(page).toHaveURL(/\/en\/$/);
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await page.getByRole('link', { name: 'Organize a draw' }).click();
+  await expect(page).toHaveURL('/en/create/');
+  await page.getByRole('link', { name: 'Polski', exact: true }).click();
+  await expect(page).toHaveURL('/pl/create/');
+  await page.getByRole('link', { name: 'English', exact: true }).click();
+  await expect(page).toHaveURL('/en/create/');
   await expect(
     page.getByRole('textbox', { name: 'Email address' }),
   ).toBeVisible();

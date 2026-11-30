@@ -39,16 +39,32 @@ textarea {
   background: #efd6d5;
 }
 
+.app-shell {
+  --page-gutter: 1.25rem;
+}
+
+.app-container {
+  width: calc(100% - 2 * var(--page-gutter));
+  max-width: var(--page-width, var(--container-6xl));
+  margin-inline: auto;
+}
+
+@media (min-width: 40rem) {
+  .app-shell {
+    --page-gutter: 2.5rem;
+  }
+}
+
+.app-shell:has(.exchange-page, .participant-page) {
+  --page-width: var(--container-3xl);
+}
+
 .app-shell:has(.landing-page) > main {
   padding-top: 0;
 }
 
 .app-shell:has(.participant-page) > main {
   padding-top: 0.75rem;
-}
-
-.app-shell:has(.participant-page) > header {
-  max-width: var(--container-3xl);
 }
 
 .gift-stage {
@@ -563,5 +579,91 @@ html {
     page: gift-card;
     width: 277mm;
     height: 189mm;
+  }
+}
+
+.app-shell:has(.create-page) {
+  --page-width: var(--container-3xl);
+}
+.create-page {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: calc(100dvh - 13rem);
+  padding-block: 2rem;
+  isolation: isolate;
+}
+.create-content {
+  position: relative;
+  width: 100%;
+}
+.creation-decorations {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 50%;
+  width: min(calc(100vw - 2rem), 80rem);
+  height: 100%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  user-select: none;
+}
+.creation-santa,
+.creation-presents {
+  position: absolute;
+  width: clamp(120px, 15vw, 200px);
+  filter: drop-shadow(0 12px 14px #9a4b180a);
+}
+.creation-santa {
+  top: 11%;
+  left: 0;
+  transform: rotate(-7deg);
+}
+.creation-presents {
+  right: 0;
+  bottom: 5%;
+  transform: rotate(6deg);
+}
+.creation-star {
+  position: absolute;
+  color: var(--color-gold);
+  font-size: 2rem;
+}
+.creation-star--one {
+  top: 12%;
+  right: 6%;
+}
+.creation-star--two {
+  bottom: 9%;
+  left: 8%;
+  font-size: 1.25rem;
+}
+@media (max-width: 71rem) {
+  .create-page {
+    align-items: flex-start;
+    padding-top: 5rem;
+  }
+  .creation-santa {
+    top: -2.5rem;
+    left: 0;
+    width: 90px;
+    transform: rotate(-10deg);
+  }
+  .creation-presents {
+    top: -2rem;
+    right: 0;
+    bottom: auto;
+    width: 85px;
+  }
+  .creation-star--one {
+    top: 1rem;
+    right: 30%;
+    font-size: 1.5rem;
+  }
+  .creation-star--two {
+    top: 1.5rem;
+    left: 33%;
+    bottom: auto;
+    font-size: 1rem;
   }
 }

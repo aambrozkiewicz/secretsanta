@@ -17,6 +17,11 @@ test('Pulse tracks valid participant additions and draw submissions without pers
     });
   });
   await page.goto('/pl/');
+  await expect(
+    page.getByRole('textbox', { name: 'Imię', exact: true }),
+  ).toHaveCount(0);
+  await page.getByRole('link', { name: 'Zorganizuj losowanie' }).click();
+  await expect(page).toHaveURL('/pl/create/');
   const body = page.locator('body');
   await expect(body).toHaveAttribute('data-pulse-events', '[]');
 
@@ -60,7 +65,7 @@ test('Pulse tracks valid participant additions and draw submissions without pers
     JSON.stringify(additions),
   );
   await page.getByRole('checkbox').check();
-  await page.route('**/pl/', async (route) => {
+  await page.route('**/pl/create/', async (route) => {
     if (route.request().method() === 'POST') await route.abort('failed');
     else await route.continue();
   });

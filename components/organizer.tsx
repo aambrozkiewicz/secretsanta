@@ -1,8 +1,9 @@
 'use client';
-import { useTranslations } from '@/components/locale-provider';
+import { useLocale, useTranslations } from '@/components/locale-provider';
 import { format } from '@/lib/i18n';
 import { Button } from '@/components/button';
 import { useState, useTransition } from 'react';
+import { useRouter } from 'next/navigation';
 import { ArrowUpRight, Plus, X } from 'lucide-react';
 import { createExchange, type ActionResult } from '@/lib/actions';
 import { trackEvent } from '@/lib/analytics';
@@ -10,6 +11,8 @@ import { Feedback, input, sheet } from './ui';
 type Person = { name: string; email: string };
 export function Organizer({ passwordRequired }: { passwordRequired: boolean }) {
   const t = useTranslations();
+  const locale = useLocale();
+  const router = useRouter();
   const [people, setPeople] = useState<Person[]>([]);
   const [result, setResult] = useState<ActionResult>({});
   const [pending, startTransition] = useTransition();
@@ -46,7 +49,7 @@ export function Organizer({ passwordRequired }: { passwordRequired: boolean }) {
           String(data.get('password') || ''),
         );
         setResult(response);
-        if (response.success) window.location.reload();
+        if (response.success) router.push(`/${locale}/`);
       } catch {
         setResult({
           error: t.drawFailed,

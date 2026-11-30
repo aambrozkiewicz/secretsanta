@@ -1,6 +1,6 @@
 import Script from 'next/script';
 
-// Mount only on the home page: Pulse includes location.pathname in every event.
+// Mount only on public home and creation pages: Pulse includes location.pathname in every event.
 export function PulseAnalytics() {
   return (
     <Script
